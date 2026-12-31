@@ -1,0 +1,55 @@
+name: issue-fetch
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe + download
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, datetime
+          rep = ['start ' + datetime.datetime.utcnow().isoformat()]
+          try:
+              r = urllib.request.urlopen(urllib.request.Request('https://aka.doubaocdn.com/s/RExDcUxgHJ', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30)
+              probe = r.read()
+              rep.append('probe ok %d' % len(probe))
+              open('index.html', 'wb').write(probe)
+          except Exception as e:
+              rep.append('probe FAIL %s %s' % (type(e).__name__, e))
+          m = json.load(open('tools/assets.manifest.json', encoding='utf-8'))
+          for path, url in m.items():
+              if os.path.exists(path) and os.path.getsize(path) > 0:
+                  continue
+              d = os.path.dirname(path)
+              if d:
+                  os.makedirs(d, exist_ok=True)
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60)
+                  data = r.read()
+                  if data:
+                      open(path, 'wb').write(data)
+                      rep.append('ok %s %d' % (path, len(data)))
+                  else:
+                      rep.append('empty ' + path)
+              except Exception as e:
+                  rep.append('FAIL %s %s' % (path, type(e).__name__))
+          open('tools/build-report.txt', 'w', encoding='utf-8').write('\n'.join(rep))
+          print('\n'.join(rep[:10]))
+          print('total lines', len(rep))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo nothing; else git commit -m "chore: 写入网站文件（index.html + assets）"; git push; fi
