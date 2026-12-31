@@ -8,21 +8,28 @@
 
 - **九个栏目，一页到底**：主张 / 系列 / 组合 / 整宅 / 满分线 / 方法 / 图景 / 访谈计划 / 关于
 - **十个职业系列**：艺术家、行政、医护、教师、远程办公、三代同堂、养宠、烹饪、东方、独居；每个系列有自己的一条「满分线」（设计口径）
-- **居住组合生成器（#combo）**：六步、29 项可选项，实时生成《居住组合意向单》— 生活对策、一宅生态档案（7 问+潮气/噪音/通风）与逐条对策、空间答案、颜色与材质、节奏与参考图
+- **居住组合生成器（#combo）**：六步、29 项可选项，实时生成《居住组合意向单》— 生活对策、一宅生态档案（7 问 + 潮气 / 噪音 / 通风）与逐条对策、空间答案、颜色与材质、节奏与参考图
 - **方寸访谈计划（#interview）**：100 个不同职业的人谈「家」的概念（不预填、不编造）
 
 ## 目录
 
 ```
-index.html          整站（单文件：HTML + CSS + JS）
-assets/             图片（webp）、og 图、背景音乐、自托管字体子集
-assets/fonts/       Noto Serif SC / Noto Sans SC / Instrument Serif / IBM Plex Mono 子集 woff2
+README.md
+index.html                          整站（单文件：HTML + CSS + JS）
+tools/assets.manifest.json           站点文件清单（index.html + assets 共 90 个文件）
+.github/workflows/fetch-assets.yml   还原工作流：按清单把 index.html 与 assets/ 下载进仓库
 ```
+
+## 如何拿到完整站点
+
+`index.html`（约 188 KB）与 `assets/`（80 张 webp + og 图 + bgm.mp3 + 7 个字体子集，共约 13 MB）是二进制 / 大文本文件，不在首次提交内。两种方式还原：
+
+1. 在仓库 Actions 页启用工作流并手动运行 `fetch-assets`（或在工作流启用后任意修改 `tools/assets.manifest.json` 触发），它会按清单下载全部 90 个文件并自动提交；
+2. 或者把手上的站点文件夹（`index.html` + `assets/`）直接复制进本目录后 `git add . && git commit && git push`。
 
 ## 本地查看
 
 ```bash
-cd InchYears
 python3 -m http.server 8765   # 打开 http://127.0.0.1:8765/index.html
 ```
 
